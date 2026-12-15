@@ -1,0 +1,4 @@
+asset_tag,serial_number,category_slug,brand,model_name,condition_grade,status,purchased_at,purchase_price
+AST-900001,SN-MAC-900001,laptop,Apple,MacBook Pro 14 M4,excellent,available,2026-01-10,1999.00
+AST-900002,SN-EPS-900002,projector,Epson,EB-2250U,good,available,2025-09-12,749.50
+AST-900003,SN-ANK-900003,cable,Anker,USB-C to HDMI 2m,good,available,2026-02-01,24.99

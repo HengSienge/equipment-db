@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net" modified="2026-12-15T12:00:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="campus-equipment-erd" name="3NF ER Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="dept" value="departments&#xa;----------------&#xa;PK id&#xa;UK code&#xa;UK name&#xa;building" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#1e293b;fontColor=#f8fafc;strokeColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="200" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="students" value="students&#xa;----------------&#xa;PK id&#xa;UK student_code&#xa;full_name&#xa;UK email&#xa;FK department_id&#xa;academic_year&#xa;is_active" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#1e293b;fontColor=#f8fafc;strokeColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="60" y="260" width="210" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="loans" value="loans&#xa;----------------&#xa;PK id&#xa;UK loan_code&#xa;FK student_id&#xa;FK equipment_item_id&#xa;checked_out_at&#xa;due_at&#xa;returned_at&#xa;status&#xa;UK active_item_lock" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#0f172a;fontColor=#f8fafc;strokeColor=#10b981;" vertex="1" parent="1">
+          <mxGeometry x="380" y="220" width="230" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="items" value="equipment_items&#xa;----------------&#xa;PK id&#xa;UK asset_tag&#xa;UK serial_number&#xa;FK category_id&#xa;brand&#xa;model_name&#xa;condition_grade&#xa;status&#xa;purchased_at&#xa;purchase_price" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#1e293b;fontColor=#f8fafc;strokeColor=#38bdf8;" vertex="1" parent="1">
+          <mxGeometry x="720" y="220" width="220" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="cats" value="equipment_categories&#xa;----------------&#xa;PK id&#xa;UK slug&#xa;UK name&#xa;default_loan_days" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#1e293b;fontColor=#f8fafc;strokeColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="720" y="50" width="220" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="imports" value="import_logs&#xa;----------------&#xa;PK id&#xa;filename&#xa;total_rows&#xa;imported_rows&#xa;failed_rows&#xa;errors_json" style="shape=table;startSize=30;container=1;collapsible=0;childLayout=tableLayout;fontStyle=1;align=center;fillColor=#1e293b;fontColor=#f8fafc;strokeColor=#f59e0b;" vertex="1" parent="1">
+          <mxGeometry x="380" y="500" width="230" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_dept_stud" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#94a3b8;" edge="1" parent="1" source="dept" target="students">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_stud_loan" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#10b981;" edge="1" parent="1" source="students" target="loans">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_item_loan" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#38bdf8;" edge="1" parent="1" source="items" target="loans">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_cat_item" value="1:N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;strokeColor=#38bdf8;" edge="1" parent="1" source="cats" target="items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

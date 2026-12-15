@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" fill="none">
+  <rect width="980" height="540" rx="16" fill="#0F172A"/>
+  <text x="32" y="38" fill="#F8FAFC" font-family="Inter, Segoe UI, sans-serif" font-size="18" font-weight="700">Campus Equipment Loan System — 3NF Entity-Relationship Diagram</text>
+  <text x="32" y="58" fill="#94A3B8" font-family="Inter, Segoe UI, sans-serif" font-size="12">Source editable diagram: docs/erd.drawio (draw.io XML)</text>
+
+  <!-- departments -->
+  <rect x="40" y="90" width="220" height="125" rx="8" fill="#1E293B" stroke="#64748B"/>
+  <rect x="40" y="90" width="220" height="32" rx="8" fill="#334155"/>
+  <text x="150" y="111" text-anchor="middle" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="13" font-weight="700">departments</text>
+  <text x="54" y="142" fill="#FBBF24" font-family="monospace" font-size="12">PK  id</text>
+  <text x="54" y="162" fill="#CBD5E1" font-family="monospace" font-size="12">UK  code</text>
+  <text x="54" y="182" fill="#CBD5E1" font-family="monospace" font-size="12">UK  name</text>
+  <text x="54" y="202" fill="#94A3B8" font-family="monospace" font-size="12">    building</text>
+
+  <!-- students -->
+  <rect x="40" y="260" width="220" height="175" rx="8" fill="#1E293B" stroke="#64748B"/>
+  <rect x="40" y="260" width="220" height="32" rx="8" fill="#334155"/>
+  <text x="150" y="281" text-anchor="middle" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="13" font-weight="700">students</text>
+  <text x="54" y="312" fill="#FBBF24" font-family="monospace" font-size="12">PK  id</text>
+  <text x="54" y="332" fill="#CBD5E1" font-family="monospace" font-size="12">UK  student_code</text>
+  <text x="54" y="352" fill="#CBD5E1" font-family="monospace" font-size="12">UK  email</text>
+  <text x="54" y="372" fill="#38BDF8" font-family="monospace" font-size="12">FK  department_id</text>
+  <text x="54" y="392" fill="#94A3B8" font-family="monospace" font-size="12">    full_name</text>
+  <text x="54" y="412" fill="#94A3B8" font-family="monospace" font-size="12">    academic_year, is_active</text>
+
+  <!-- loans -->
+  <rect x="355" y="185" width="260" height="225" rx="8" fill="#1E293B" stroke="#10B981" stroke-width="1.5"/>
+  <rect x="355" y="185" width="260" height="32" rx="8" fill="#065F46"/>
+  <text x="485" y="206" text-anchor="middle" fill="#ECFDF5" font-family="Inter, sans-serif" font-size="13" font-weight="700">loans (Row-Locked + 1 Open/Item)</text>
+  <text x="369" y="238" fill="#FBBF24" font-family="monospace" font-size="12">PK  id</text>
+  <text x="369" y="258" fill="#CBD5E1" font-family="monospace" font-size="12">UK  loan_code</text>
+  <text x="369" y="278" fill="#38BDF8" font-family="monospace" font-size="12">FK  student_id</text>
+  <text x="369" y="298" fill="#38BDF8" font-family="monospace" font-size="12">FK  equipment_item_id</text>
+  <text x="369" y="318" fill="#34D399" font-family="monospace" font-size="12">UK  active_item_lock (open)</text>
+  <text x="369" y="338" fill="#94A3B8" font-family="monospace" font-size="12">    checked_out_at, due_at</text>
+  <text x="369" y="358" fill="#94A3B8" font-family="monospace" font-size="12">    returned_at, status</text>
+  <text x="369" y="378" fill="#94A3B8" font-family="monospace" font-size="12">    return_condition</text>
+
+  <!-- equipment_categories -->
+  <rect x="705" y="90" width="235" height="125" rx="8" fill="#1E293B" stroke="#64748B"/>
+  <rect x="705" y="90" width="235" height="32" rx="8" fill="#334155"/>
+  <text x="822" y="111" text-anchor="middle" fill="#F8FAFC" font-family="Inter, sans-serif" font-size="13" font-weight="700">equipment_categories</text>
+  <text x="719" y="142" fill="#FBBF24" font-family="monospace" font-size="12">PK  id</text>
+  <text x="719" y="162" fill="#CBD5E1" font-family="monospace" font-size="12">UK  slug</text>
+  <text x="719" y="182" fill="#CBD5E1" font-family="monospace" font-size="12">UK  name</text>
+  <text x="719" y="202" fill="#94A3B8" font-family="monospace" font-size="12">    default_loan_days</text>
+
+  <!-- equipment_items -->
+  <rect x="705" y="260" width="235" height="215" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.5"/>
+  <rect x="705" y="260" width="235" height="32" rx="8" fill="#075985"/>
+  <text x="822" y="281" text-anchor="middle" fill="#F0F9FF" font-family="Inter, sans-serif" font-size="13" font-weight="700">equipment_items</text>
+  <text x="719" y="312" fill="#FBBF24" font-family="monospace" font-size="12">PK  id</text>
+  <text x="719" y="332" fill="#CBD5E1" font-family="monospace" font-size="12">UK  asset_tag</text>
+  <text x="719" y="352" fill="#CBD5E1" font-family="monospace" font-size="12">UK  serial_number</text>
+  <text x="719" y="372" fill="#38BDF8" font-family="monospace" font-size="12">FK  category_id</text>
+  <text x="719" y="392" fill="#94A3B8" font-family="monospace" font-size="12">    brand, model_name</text>
+  <text x="719" y="412" fill="#94A3B8" font-family="monospace" font-size="12">    condition_grade, status</text>
+  <text x="719" y="432" fill="#94A3B8" font-family="monospace" font-size="12">    purchased_at, price</text>
+
+  <!-- import_logs -->
+  <rect x="355" y="438" width="260" height="78" rx="8" fill="#1E293B" stroke="#F59E0B"/>
+  <text x="485" y="463" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="13" font-weight="700">import_logs (CSV Audit)</text>
+  <text x="485" y="485" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">filename, total_rows, imported_rows,</text>
+  <text x="485" y="502" text-anchor="middle" fill="#94A3B8" font-family="monospace" font-size="11">failed_rows, errors_json</text>
+
+  <!-- Relationship lines -->
+  <path d="M150 215 V260" stroke="#94A3B8" stroke-width="2"/>
+  <text x="158" y="242" fill="#94A3B8" font-family="monospace" font-size="11">1:N</text>
+
+  <path d="M260 345 H310 V274 H355" stroke="#10B981" stroke-width="2"/>
+  <text x="275" y="338" fill="#10B981" font-family="monospace" font-size="11">1:N</text>
+
+  <path d="M705 345 H660 V294 H615" stroke="#38BDF8" stroke-width="2"/>
+  <text x="665" y="338" fill="#38BDF8" font-family="monospace" font-size="11">1:N</text>
+
+  <path d="M822 215 V260" stroke="#38BDF8" stroke-width="2"/>
+  <text x="830" y="242" fill="#38BDF8" font-family="monospace" font-size="11">1:N</text>
+</svg>

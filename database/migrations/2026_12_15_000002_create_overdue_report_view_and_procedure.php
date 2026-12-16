@@ -36,9 +36,12 @@ WHERE l.returned_at IS NULL
 SQL);
 
         if (DB::getDriverName() === 'mysql') {
+            $charset = (string) config('database.connections.mysql.charset', 'utf8mb4');
+            $collation = (string) config('database.connections.mysql.collation', 'utf8mb4_unicode_ci');
+
             DB::unprepared('DROP PROCEDURE IF EXISTS sp_overdue_items_report');
-            DB::unprepared(<<<'SQL'
-CREATE PROCEDURE sp_overdue_items_report(IN p_department_code VARCHAR(16))
+            DB::unprepared(<<<SQL
+CREATE PROCEDURE sp_overdue_items_report(IN p_department_code VARCHAR(16) CHARACTER SET {$charset} COLLATE {$collation})
 BEGIN
     SELECT
         loan_id,

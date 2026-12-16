@@ -20,17 +20,17 @@ To run the automated Pest suite locally without Docker:
 php artisan test
 ```
 
-## 55,000-Row `EXPLAIN` & Index Benchmarks
+## 55,000-Row `EXPLAIN` & Index Benchmarks (MySQL 8.4)
 
-Seeded `55,013` normalized rows (`8` departments, `5` categories, `5,000` students, `10,000` equipment items, `40,000` loans) via `php artisan equipment:seed-benchmark`, then ran `php artisan equipment:benchmark-indexes --iterations=15`:
+Seeded `55,013` normalized rows (`8` departments, `5` categories, `5,000` students, `10,000` equipment items, `40,000` loans) via `docker compose exec app php artisan equipment:seed-benchmark`, then ran `docker compose exec app php artisan equipment:benchmark-indexes --iterations=15`:
 
 | Query | Before Avg | Before Plan (`EXPLAIN`) | After Avg | After Plan (`EXPLAIN`) | Speedup |
 | --- | --- | --- | --- | --- | --- |
-| Q1: Overdue loans joined with students & items | `0.629 ms` | `SCAN l USING INDEX uq_loans_active_item \| USE TEMP B-TREE FOR ORDER BY` | `0.469 ms` | `SEARCH l USING INDEX loans_returned_due_student_idx (returned_at=? AND due_at<?)` | `1.34x` |
-| Q2: Student recent loan history (`student_id = 420`) | `9.271 ms` | `SCAN l \| USE TEMP B-TREE FOR ORDER BY` | `0.196 ms` | `SEARCH l USING INDEX loans_student_checked_out_idx (student_id=? AND checked_out_at>?)` | `47.38x` |
-| Q3: Available Dell items by category | `0.196 ms` | `SCAN e` | `0.168 ms` | `SEARCH e USING INDEX equipment_items_category_status_brand_idx (category_id=? AND status=? AND brand=?)` | `1.16x` |
+| Q1: Overdue loans joined with students & items | `6.081 ms` | `l (ALL, key=NULL, rows=38764)` | `0.649 ms` | `l (range, key=loans_returned_due_student_idx, rows=267)` | `9.38x` |
+| Q2: Student recent loan history (`student_id = 420`) | `6.150 ms` | `l (ALL, key=NULL, rows=38764)` | `0.248 ms` | `l (range, key=loans_student_checked_out_idx, rows=5)` | `24.79x` |
+| Q3: Available Dell items by category | `0.660 ms` | `e (index, key=PRIMARY, rows=50)` | `0.294 ms` | `e (ref, key=equipment_items_category_status_brand_idx, rows=285)` | `2.24x` |
 
-*Benchmarked on local SQLite (`55,013` rows, 15 iterations after warm-up). Running the same command inside Docker (`docker compose exec app php artisan equipment:benchmark-indexes --seed-if-empty`) captures MySQL 8.4 `EXPLAIN` plans and timings.*
+*Benchmarked inside Docker on MySQL 8.4 (`55,013` rows, 15 iterations after warm-up).*
 
 ## Core Database Features
 

@@ -35,6 +35,7 @@ class BenchmarkIndexesCommand extends Command
                           WHERE l.returned_at IS NULL AND l.due_at < ?
                           ORDER BY l.due_at ASC
                           LIMIT 100',
+                'mysql_ignore_hint' => 'FROM loans l IGNORE INDEX (loans_returned_due_student_idx, loans_item_returned_idx)',
                 'bindings' => [now()->format('Y-m-d H:i:s')],
             ],
             'Q2: Student recent loan history (student_id = 420)' => [
@@ -42,6 +43,7 @@ class BenchmarkIndexesCommand extends Command
                           FROM loans l
                           WHERE l.student_id = ? AND l.checked_out_at >= ?
                           ORDER BY l.checked_out_at DESC',
+                'mysql_ignore_hint' => 'FROM loans l IGNORE INDEX (loans_student_checked_out_idx)',
                 'bindings' => [420, '2026-07-01 00:00:00'],
             ],
             'Q3: Available Dell laptops/items by category' => [
@@ -50,15 +52,31 @@ class BenchmarkIndexesCommand extends Command
                           WHERE e.category_id = ? AND e.status = ? AND e.brand = ?
                           ORDER BY e.id ASC
                           LIMIT 50',
+                'mysql_ignore_hint' => 'FROM equipment_items e IGNORE INDEX (equipment_items_category_status_brand_idx)',
                 'bindings' => [1, 'available', 'Dell'],
             ],
         ];
 
-        $this->dropBenchmarkIndexes();
-        $before = $this->measureQueries($queries, $iterations, $driver);
+        if ($driver === 'mysql') {
+            $beforeQueries = [];
+            foreach ($queries as $label => $def) {
+                $targetFrom = str_starts_with($def['mysql_ignore_hint'], 'FROM loans l')
+                    ? 'FROM loans l'
+                    : 'FROM equipment_items e';
+                $beforeQueries[$label] = [
+                    'sql' => str_replace($targetFrom, $def['mysql_ignore_hint'], $def['sql']),
+                    'bindings' => $def['bindings'],
+                ];
+            }
 
-        $this->addBenchmarkIndexes();
-        $after = $this->measureQueries($queries, $iterations, $driver);
+            $before = $this->measureQueries($beforeQueries, $iterations, $driver);
+            $after = $this->measureQueries($queries, $iterations, $driver);
+        } else {
+            $this->dropSqliteBenchmarkIndexes();
+            $before = $this->measureQueries($queries, $iterations, $driver);
+            $this->addSqliteBenchmarkIndexes();
+            $after = $this->measureQueries($queries, $iterations, $driver);
+        }
 
         $rows = [];
         foreach (array_keys($queries) as $label) {
@@ -129,7 +147,7 @@ class BenchmarkIndexesCommand extends Command
         return $results;
     }
 
-    private function dropBenchmarkIndexes(): void
+    private function dropSqliteBenchmarkIndexes(): void
     {
         $dropIfExists = function (string $table, string $index): void {
             try {
@@ -146,7 +164,7 @@ class BenchmarkIndexesCommand extends Command
         $dropIfExists('students', 'students_dept_active_idx');
     }
 
-    private function addBenchmarkIndexes(): void
+    private function addSqliteBenchmarkIndexes(): void
     {
         try {
             Schema::table('loans', function (Blueprint $table) {

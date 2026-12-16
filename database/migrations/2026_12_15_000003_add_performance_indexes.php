@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -25,6 +26,16 @@ return new class extends Migration
 
     public function down(): void
     {
+        $driver = DB::getDriverName();
+
+        // Ensure standalone FK indexes exist before dropping composite indexes in MySQL InnoDB (error 1553).
+        if ($driver === 'mysql') {
+            $this->ensureIndex('students', 'department_id', 'students_department_id_foreign');
+            $this->ensureIndex('equipment_items', 'category_id', 'equipment_items_category_id_foreign');
+            $this->ensureIndex('loans', 'student_id', 'loans_student_id_foreign');
+            $this->ensureIndex('loans', 'equipment_item_id', 'loans_equipment_item_id_foreign');
+        }
+
         Schema::table('students', function (Blueprint $table) {
             $table->dropIndex('students_dept_active_idx');
         });
@@ -38,5 +49,17 @@ return new class extends Migration
             $table->dropIndex('loans_student_checked_out_idx');
             $table->dropIndex('loans_item_returned_idx');
         });
+    }
+
+    private function ensureIndex(string $table, string $column, string $indexName): void
+    {
+        $exists = DB::selectOne(
+            'SELECT 1 FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND INDEX_NAME = ? LIMIT 1',
+            [$table, $indexName]
+        );
+
+        if ($exists === null) {
+            Schema::table($table, fn (Blueprint $t) => $t->index($column, $indexName));
+        }
     }
 };
